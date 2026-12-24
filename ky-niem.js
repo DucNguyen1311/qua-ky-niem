@@ -146,3 +146,6 @@ window.DUC = {
   mo_ta: 'hồi còn rất đẹp trai và phong độ',
   anh: ['anh/duc-1.jpg', 'anh/duc-2.jpg', 'anh/duc-3.jpg', 'anh/duc-4.jpg', 'anh/duc-5.jpg', 'anh/duc-6.jpg'],
 }
+
+// Tầng trên cùng còn đang làm: true thì hiện biển UNDER CONSTRUCTION thay cho trái tim
+window.DANG_XAY = true

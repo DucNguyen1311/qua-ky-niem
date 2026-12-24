@@ -253,7 +253,7 @@
       if (MEM[i].gift && g.landed && Math.abs(hero.x - gx(i)) < 60) return { t: 'gift', i, label: g.open ? 'Xem lại món quà' : 'Mở hộp quà' }
     }
     if (f === 0 && Math.abs(hero.x - FRAME_X) < 60) return { t: 'sign', label: 'Đọc bảng' }
-    if (f === TOP && Math.abs(hero.x - GIFT_X) < 70) return { t: 'final', label: allOpen() ? 'Mở trái tim' : 'Trái tim đang khoá' }
+    if (f === TOP && Math.abs(hero.x - GIFT_X) < 70) return { t: 'final', label: window.DANG_XAY ? 'Under construction 🚧' : allOpen() ? 'Mở trái tim' : 'Trái tim đang khoá' }
     let best = null, bd = 48
     cats.forEach((c, i) => {
       const d = Math.abs(c.x - hero.x)
@@ -281,7 +281,7 @@
     } else if (n.t === 'mem') openMem(n.i)
     else if (n.t === 'gift') {
       const g = gifts[n.i], gi = MEM[n.i].gift || {}
-      const reveal = () => show(`<div class="icon">${esc(gi.icon || '🎁')}</div><h2>${esc(gi.name || '')}</h2>` + (gi.photo ? `<img src="${esc(gi.photo)}" alt="" onerror="this.remove()">` : '') + `<p style="text-align:center">${esc(gi.note || '')}</p><div class="hint">từ kỷ niệm “${esc(MEM[n.i].title)}”</div>`, () => { if (allOpen() && !save.doneShown) { save.doneShown = true; persist(); setTimeout(() => show(`<h2>Mở hết quà rồi!</h2><p style="text-align:center">Trên tầng cao nhất có một thứ đang chờ ${esc(MEO)} đó ❤</p>`), 300) } })
+      const reveal = () => show(`<div class="icon">${esc(gi.icon || '🎁')}</div><h2>${esc(gi.name || '')}</h2>` + (gi.photo ? `<img src="${esc(gi.photo)}" alt="" onerror="this.remove()">` : '') + `<p style="text-align:center">${esc(gi.note || '')}</p><div class="hint">từ kỷ niệm “${esc(MEM[n.i].title)}”</div>`, () => { if (allOpen() && !save.doneShown) { save.doneShown = true; persist(); setTimeout(() => show(window.DANG_XAY ? `<h2>Mở hết quà rồi!</h2><p style="text-align:center">Tầng trên cùng còn đang xây, ${esc(MEO)} chờ thêm chút nhé ❤</p>` : `<h2>Mở hết quà rồi!</h2><p style="text-align:center">Trên tầng cao nhất có một thứ đang chờ ${esc(MEO)} đó ❤</p>`), 300) } })
       if (g.open) return reveal()
       g.open = true; g.anim = 0.0001; save.gift[n.i] = true; persist(); updHud()
       burst(gx(n.i), floorY(gf(n.i)) - 30, 40)
@@ -327,6 +327,7 @@
       setTimeout(() => show(`<h2>${esc(c.ten)} 🐾</h2>` + (ph ? `<img src="${esc(ph)}" alt="" onerror="this.remove()">` : '') +
         `<p style="text-align:center">${esc(c.mo_ta || '')}</p>` + (list.length > 1 ? `<div class="hint">Vuốt ve lần nữa để xem ảnh khác</div>` : '')), 450)
     } else if (n.t === 'final') {
+      if (window.DANG_XAY) return show(`<div class="icon">🚧</div><h2>Under construction</h2><p style="text-align:center">Tầng này đang xây tiếp, ${esc(MEO)} quay lại sau nhé.</p>`)
       if (!allOpen()) return show(`<h2>🔒</h2><p style="text-align:center">Còn ${MEM.filter((m, i) => m.gift && !save.gift[i]).length} hộp quà chưa mở. Quay xuống mở hết rồi lên đây nhé.</p>`)
       burst(GIFT_X, floorY(TOP) - 80, 80, true)
       show(`<div class="icon">💖</div><h2>Gửi ${esc(MEO)} ${esc(NHAN)} 🐾</h2><p>${esc(window.LOI_KET || '')}</p><p style="text-align:right">— ${esc(GUI)}</p>`)
@@ -1489,6 +1490,21 @@
     }
   }
 
+  function drawConstruction(hy) { // tầng trên cùng đang xây: giàn giáo, băng rào vàng đen, biển UNDER CONSTRUCTION, cọc tiêu
+    const x = GIFT_X, t = hero.t
+    ctx.strokeStyle = '#8a8f96'; ctx.lineWidth = 3; ctx.beginPath()
+    for (let sx = x - 130; sx <= x + 130; sx += 52) { ctx.moveTo(sx, hy); ctx.lineTo(sx, hy - 200) }
+    for (let yy = hy - 10; yy > hy - 210; yy -= 50) { ctx.moveTo(x - 130, yy); ctx.lineTo(x + 130, yy) }
+    for (let sx = x - 130; sx < x + 130; sx += 52) { ctx.moveTo(sx, hy - 10); ctx.lineTo(sx + 52, hy - 60) } ctx.stroke()
+    ctx.fillStyle = '#f2c230'; ctx.fillRect(x - 120, hy - 168, 240, 66); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 4; ctx.strokeRect(x - 120, hy - 168, 240, 66)
+    text('UNDER', x, hy - 140, 22, '#1a1a1a', 900); text('CONSTRUCTION', x, hy - 114, 22, '#1a1a1a', 900)
+    const tape = (yy) => { ctx.save(); ctx.beginPath(); ctx.rect(x - 160, yy, 320, 14); ctx.clip(); ctx.fillStyle = '#f2c230'; ctx.fillRect(x - 160, yy, 320, 14); ctx.fillStyle = '#1a1a1a'; for (let k = -170; k < 170; k += 24) { ctx.beginPath(); ctx.moveTo(x + k, yy + 14); ctx.lineTo(x + k + 12, yy); ctx.lineTo(x + k + 24, yy); ctx.lineTo(x + k + 12, yy + 14); ctx.fill() } ctx.restore() }
+    tape(hy - 72); tape(hy - 40)
+    for (const cx of [x - 150, x + 150]) { ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.moveTo(cx - 14, hy); ctx.lineTo(cx, hy - 40); ctx.lineTo(cx + 14, hy); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(cx - 7, hy - 22, 14, 5) }
+    ctx.globalAlpha = .5 + Math.sin(t * 6) * .5; ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.arc(x - 150, hy - 46, 4, 0, 7); ctx.arc(x + 150, hy - 46, 4, 0, 7); ctx.fill(); ctx.globalAlpha = 1
+    text('🚧', x, hy - 180, 22, '#fff')
+  }
+
   function drawLadder() {
     const y0 = 0, y1 = floorY(TOP)
     ctx.fillStyle = '#c98b52'
@@ -1650,11 +1666,14 @@
     drawLadder(); drawCafeStair()
     // trái tim lớn trên đỉnh
     const hy = floorY(TOP)
+    if (window.DANG_XAY) drawConstruction(hy)
+    else {
     const pulse = allOpen() ? 1 + Math.sin(hero.t * 4) * .08 : 1
     ctx.save(); ctx.translate(GIFT_X, hy - 150); ctx.scale(pulse, pulse)
     heart(0, 0, 90, allOpen() ? '#ff4f7b' : '#5b4a6b'); ctx.restore()
     if (!allOpen()) text('🔒', GIFT_X, hy - 88, 22, '#fff')
     text(allOpen() ? 'Dành cho ' + MEO : 'Mở hết quà để mở khoá', GIFT_X, hy - 30, 14, '#fff', 800)
+    }
     cats.forEach(drawCat)
     drawHero()
     parts.forEach((p) => {
