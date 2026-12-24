@@ -2,19 +2,23 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#140f24" />
 <title>Tháp kỷ niệm</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #140f24;
     font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif; color: #3b2a3f; user-select: none; }
-  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+  button { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; }
 
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
     background: rgba(20, 12, 36, .55); z-index: 10; padding: 16px; }
   .overlay.show { display: flex; animation: fade .25s ease; }
   @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
-  .card { background: #fff8f2; border-radius: 22px; max-width: 440px; width: 100%; max-height: 90vh;
+  .card { background: #fff8f2; border-radius: 22px; max-width: 440px; width: 100%; max-height: 90vh; max-height: 86dvh; -webkit-overflow-scrolling: touch;
     overflow-y: auto; padding: 22px 22px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.4);
     border: 3px solid #f4c7d3; animation: pop .35s cubic-bezier(.2,1.4,.4,1); text-align: center; }
   @keyframes pop { from { transform: scale(.7) translateY(30px) } to { transform: none } }
@@ -36,24 +40,31 @@
   .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #8e2c4c; }
   .btn.ghost { background: #f1e4ee; color: #8e5a77; box-shadow: 0 4px 0 #d6bfcf; }
 
-  #hud { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between;
+  #hud { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); display: flex; justify-content: space-between;
     align-items: center; z-index: 5; pointer-events: none; }
   #hud .pill { background: rgba(255,248,242,.9); padding: 6px 14px; border-radius: 999px; font-weight: 700;
     color: #c2456b; font-size: 14px; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
   #hud button { pointer-events: auto; border: 0; background: rgba(255,248,242,.75); border-radius: 999px;
     padding: 6px 12px; font-size: 12px; color: #8e5a77; cursor: pointer; }
 
-  #fly { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 5; display: none; border: 0; border-radius: 999px;
+  #fly { position: fixed; top: calc(54px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 5; display: none; border: 0; border-radius: 999px;
     padding: 9px 18px; font: 800 14px Nunito, system-ui, sans-serif; color: #fff; background: #ff6f91; box-shadow: 0 4px 0 #c2456b; cursor: pointer; }
   #fly.show { display: block; }
-  #pad { position: fixed; bottom: 14px; left: 0; right: 0; display: none; justify-content: space-between;
-    padding: 0 14px; z-index: 6; pointer-events: none; }
-  #pad .grp { display: flex; gap: 10px; align-items: flex-end; pointer-events: auto; }
+  #pad { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom)); left: 0; right: 0; display: none; justify-content: space-between;
+    padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); z-index: 6; pointer-events: none; }
+  #pad .grp { display: flex; gap: 12px; align-items: flex-end; pointer-events: auto; }
   #pad .col { display: flex; flex-direction: column; gap: 10px; }
-  .k { width: 62px; height: 62px; border-radius: 50%; border: 0; font-size: 24px; color: #fff;
-    background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.45); }
-  .k.on { background: rgba(255,143,171,.55); }
-  .k.act { width: 78px; height: 78px; font-size: 16px; font-weight: 800; background: rgba(255,143,171,.45); }
+  .k { --sz: clamp(54px, 15vmin, 84px); width: var(--sz); height: var(--sz); border-radius: 50%; font-size: calc(var(--sz) * .38); color: #fff;
+    background: rgba(20,12,36,.35); border: 2px solid rgba(255,255,255,.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .k.on { background: rgba(255,143,171,.6); transform: scale(.94); }
+  .k.act { --sz: clamp(66px, 19vmin, 104px); font-size: 14px; font-weight: 800; line-height: 1.15; padding: 6px; background: rgba(255,143,171,.3); }
+  .k.act.ready { background: rgba(255,111,145,.85); border-color: #fff; box-shadow: 0 0 0 4px rgba(255,143,171,.35); animation: beat 1.2s ease-in-out infinite; }
+  @keyframes beat { 50% { box-shadow: 0 0 0 9px rgba(255,143,171,.15); } }
+  #fs { display: none; }
+  #hud > span { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+  @media (max-width: 520px) { #hud .pill { padding: 5px 10px; font-size: 13px; } #hud button { padding: 6px 10px; font-size: 13px; } #fs .t, #reset .t { display: none; } }
+  body.touch #fs.ok { display: inline-block; }
+  @media (orientation: portrait) { body.touch .k { --sz: clamp(56px, 17vw, 80px); } body.touch .k.act { --sz: clamp(70px, 22vw, 100px); } }
   body.touch #pad { display: flex; }
   #help { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.7);
     font-size: 13px; z-index: 5; text-align: center; }
@@ -65,7 +76,7 @@
 
 <div id="hud">
   <span><span class="pill" id="countMem">💗 0 / 0</span> <span class="pill" id="count">🎁 0 / 0</span></span>
-  <button id="reset">Chơi lại từ đầu</button>
+  <span><button id="fs" title="Toàn màn hình">⛶<span class="t"> Toàn màn hình</span></button><button id="reset" title="Chơi lại từ đầu">↺<span class="t"> Chơi lại từ đầu</span></button></span>
 </div>
 <button id="fly">✈ Bay về đầu tầng 4</button>
 <div id="help">← → di chuyển · ↑ ↓ leo thang · E hoặc Space để mở</div>
@@ -74,7 +85,7 @@
   <div class="grp"><button class="k" data-k="left">◀</button><button class="k" data-k="right">▶</button></div>
   <div class="grp">
     <div class="col"><button class="k" data-k="up">▲</button><button class="k" data-k="down">▼</button></div>
-    <button class="k act" data-k="act">Mở</button>
+    <button class="k act" data-k="act" id="actBtn">Mở</button>
   </div>
 </div>
 
@@ -189,10 +200,11 @@
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 1.5)
     cv.width = innerWidth * DPR; cv.height = innerHeight * DPR
-    S = Math.max(cv.width / WW, cv.height / 620)
+    // máy ngang / máy tính: lấp đầy theo chiều cao; điện thoại dọc: nhìn rộng ~460 đơn vị để không bị quá sát
+    S = cv.height > cv.width * 1.15 ? cv.width / 460 : Math.max(cv.width / WW, cv.height / 620)
     visW = cv.width / S; visH = cv.height / S
   }
-  addEventListener('resize', resize); resize()
+  addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); resize()
 
   // ─── Điều khiển ────────────────────────────────────────────────────────────
   const keys = { left: false, right: false, up: false, down: false }
@@ -206,8 +218,9 @@
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch')
   document.querySelectorAll('#pad .k').forEach((b) => {
     const k = b.dataset.k
-    const on = (e) => { e.preventDefault(); b.classList.add('on'); if (k === 'act') action(); else keys[k] = true }
+    const on = (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId) } catch (er) {} b.classList.add('on'); if (k === 'act') action(); else keys[k] = true }
     const off = () => { b.classList.remove('on'); if (k !== 'act') keys[k] = false }
+    b.addEventListener('contextmenu', (e) => e.preventDefault())
     b.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, off))
   })
 
@@ -1614,8 +1627,14 @@
     }
   }
 
+  const actBtn = document.getElementById('actBtn'); let actTxt = ''
+  function updAct(n) {
+    const tx = n ? n.label.replace(/^(Xem lại|Bấm vào) /, '').replace(/ kỷ niệm$/, '') : 'Mở'
+    if (tx !== actTxt) { actTxt = tx; actBtn.textContent = tx.length > 18 ? tx.slice(0, 17) + '…' : tx }
+    actBtn.classList.toggle('ready', !!n)
+  }
   function drawPrompt() {
-    const n = near(); if (!n || modal) return
+    const n = modal ? null : near(); updAct(n); if (!n) return
     const tch = document.body.classList.contains('touch')
     const label = (tch ? '' : 'E · ') + n.label
     ctx.font = '800 14px Nunito, system-ui, sans-serif'
@@ -1697,6 +1716,8 @@
     document.getElementById('count').textContent = `🎁 ${MEM.filter((m, i) => m.gift && save.gift[i]).length} / ${MEM.filter((m) => m.gift).length}`
     document.getElementById('countMem').textContent = `💗 ${MEM.filter((_, i) => save.mem[i]).length + BONUS.filter((_, k) => save.bonus[k]).length + TRIPS.reduce((n, q) => n + q.CHANG.filter((_, k) => (save[q.kc] || [])[k]).length + q.TNB.filter((_, k) => (save[q.kb] || [])[k]).length, 0)} / ${N + BONUS.length + TRIPS.reduce((n, q) => n + q.CHANG.length + q.TNB.length, 0)}`
   }
+  { const fs = document.getElementById('fs'), de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen
+    if (req) { fs.classList.add('ok'); fs.onclick = () => { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const p = req.call(de); if (p && p.catch) p.catch(() => {}); try { screen.orientation.lock('landscape').catch(() => {}) } catch (e) {} } } } }
   document.getElementById('reset').onclick = () => {
     if (!confirm('Chơi lại từ đầu? Các kỷ niệm và quà sẽ đóng lại.')) return
     try { localStorage.removeItem(KEY) } catch (e) {}
